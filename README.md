@@ -1,0 +1,90 @@
+# STRATEC Consultants and Associates Limited — Website Prototype
+
+A responsive, multi-page website prototype using the supplied STRATEC emblem and founder portrait, and the company's supplied profile as the source for corporate messaging. The pages are plain static HTML, CSS and JavaScript, served by a small Node.js (Express) server (`server.js`). The design, markup and interactions are unchanged from the original static prototype.
+
+## Pages
+
+- `index.html` — Homepage
+- `about.html` — Company overview, mission, vision and values
+- `services.html` — Four consulting service areas and interactive FAQs
+- `team.html` — Team directory with category filters, search and profile dialogs
+- `contact.html` — Contact details, service preselection and email-preparation form
+- `privacy-policy.html` — Draft website privacy notice
+- `terms-and-conditions.html` — Draft website terms
+- `404.html` — Not-found page
+
+## Run locally
+
+The site runs as a Node.js application (Express 5) from this folder:
+
+```bash
+npm install
+npm start
+```
+
+Then visit `http://localhost:3000`. Set a custom port with `PORT=8000 npm start`.
+
+Because the pages are plain static HTML, you can still open `index.html` directly in a modern browser, or serve the folder with any static file server (e.g. `python3 -m http.server 8000` on port 8000).
+
+## Interactive features
+
+- Responsive shared navigation and mobile menu on all pages
+- Current-page navigation state, skip-to-content link and footer year
+- Scroll reveal effects with reduced-motion CSS support
+- Mobile navigation closes on Escape
+- Service enquiry links that preselect the relevant service on the contact page
+- Expandable FAQ accordions (including scoping and pricing questions)
+- Team filters and live search
+- Team profile detail dialogs
+- Contact form validation, message character count, honeypot spam check and `mailto:` preparation
+- Back-to-top control on all pages
+
+## Search and social metadata
+
+- `robots.txt` and `sitemap.xml` at the site root
+- Open Graph image at `assets/og-image.png` (1200x630 social-share card)
+- Canonical URLs and JSON-LD `ProfessionalService` structured data on every page
+- Page-specific Open Graph titles and descriptions
+
+## Contact form behaviour
+
+This is a static prototype. The contact form does **not** submit to a server, save submissions, or send an email automatically. It validates the form in the browser and opens the visitor's configured email application with a prepared message addressed to `kumbukanin209@gmail.com`. The visitor must review and send that message. A production enquiry system requires a backend or approved form service, spam protection, access controls and a corresponding privacy notice.
+
+## Legal pages — important
+
+The Privacy Policy and Terms & Conditions are **drafts for company and legal review**, not approved legal advice or a confirmation of STRATEC's actual internal practices. Before publishing, STRATEC should confirm:
+
+1. The privacy contact person/mailbox and company data-handling practices.
+2. The hosting provider, server logs, email provider and any third-party services.
+3. Retention periods, security practices and any applicable data-subject processes.
+4. Governing law, dispute process, liability language and intellectual-property terms.
+5. Whether the site will add analytics, cookies, embedded media, a CRM or server-side forms.
+
+The current site intentionally does not include analytics, ad pixels, account registration, online payments or server-side enquiry storage. Google Fonts are loaded from Google's font service; this is disclosed in the draft privacy notice.
+
+## Items to confirm before public launch
+
+- Confirm the final public-facing team biographies and any remaining portraits.
+- Supply approved portraits and biographies for Joshua Chaula, Blessings Ghambi and Yohane H. Maluwa. Aisha Chikafa’s portrait has been added.
+- Confirm the public-facing email address and telephone numbers.
+- Provide an approved corrected wordmark: the supplied logo says `STRATECH`, while the official website name confirmed by the company is `STRATEC Consultants and Associates Limited`. The site uses only the supplied blue-and-gold emblem symbol.
+- Approve all corporate wording and legal pages.
+- Add a secure production contact endpoint if server-side enquiry handling is required.
+- Test on the final hosting platform, domain and supported browsers.
+
+## Assets
+
+- `assets/stratec-emblem.png` — supplied blue-and-gold emblem, with the conflicting wordmark excluded.
+- `assets/kumbukani-nyirenda.webp` — founder portrait extracted from the supplied company profile.
+- `assets/aisha-chikafa.webp` — Aisha Chikafa portrait supplied for the team directory.
+- `assets/og-image.png` — generated 1200x630 social-share image.
+- `assets/site.css` and `assets/site.js` — shared visual and interaction systems.
+
+## Deployment
+
+Two options:
+
+- **Node hosting** (Render, Railway, Fly.io, a VPS, etc.): upload the complete contents of the `stratec-website` folder, run `npm install`, then start with `npm start`. The server respects the `PORT` environment variable.
+- **Static hosting**: upload the same folder to any static web host that serves HTML, CSS, JavaScript and image assets (omit `server.js`, `package.json`, `node_modules` and `README.md`). Configure the host to use `index.html` as the default document and `404.html` as the not-found page.
+
+In both cases the design and behaviour are identical.
