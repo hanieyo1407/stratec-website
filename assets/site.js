@@ -99,7 +99,9 @@
   const backToTop = $('#backToTop');
   if (backToTop) backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-  // Contact form: static deployment uses mailto and does not transmit/store form data itself.
+  // Contact form: submits to the site's own POST /api/contact endpoint when
+  // served by the Node server. If the page is opened as plain static files
+  // (no server), it falls back to the original mailto preparation.
   const contactForm = $('#contactForm');
   if (contactForm) {
     const serviceField = $('#service', contactForm);
@@ -112,19 +114,58 @@
     const message = $('#message', contactForm);
     const count = $('#messageCount');
     message?.addEventListener('input', () => { if (count) count.textContent = `${message.value.length}/1500`; });
-    contactForm.addEventListener('submit', event => {
-      event.preventDefault();
-      const honeypot = contactForm.querySelector('[name="company"]');
-      if (honeypot && honeypot.value.trim()) return;
-      if (!contactForm.reportValidity()) return;
+
+    const prepareMailto = () => {
       const data = new FormData(contactForm);
       const subject = encodeURIComponent(`Consultation enquiry: ${data.get('service')}`);
       const body = encodeURIComponent(
         `Name: ${data.get('name')}\nEmail: ${data.get('email')}\nOrganization: ${data.get('organization') || 'Not provided'}\nArea of interest: ${data.get('service')}\n\nMessage:\n${data.get('message')}\n\nPrivacy acknowledgement: The sender has reviewed the website Privacy Policy.`
       );
       const status = $('#formStatus') || $('#formNote');
-      if (status) status.textContent = 'Your email application will open with the enquiry prepared. Review it and press Send in your email app. Nothing has been sent by this website.';
+      if (status) status.textContent = 'Your email application will open with the enquiry prepared. Review it and press Send in your email app.';
       window.location.href = `mailto:kumbukanin209@gmail.com?subject=${subject}&body=${body}`;
+    };
+
+    contactForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const honeypot = contactForm.querySelector('[name="company"]');
+      if (honeypot && honeypot.value.trim()) return;
+      if (!contactForm.reportValidity()) return;
+      const status = $('#formStatus') || $('#formNote');
+      const submitButton = contactForm.querySelector('[type="submit"]');
+      const data = new FormData(contactForm);
+      const payload = {
+        company: data.get('company') || '',
+        name: data.get('name') || '',
+        email: data.get('email') || '',
+        organization: data.get('organization') || '',
+        service: data.get('service') || '',
+        message: data.get('message') || '',
+        privacyAcknowledgement: data.get('privacyAcknowledgement') === 'on'
+      };
+      if (submitButton) submitButton.disabled = true;
+      if (status) status.textContent = 'Sending your enquiry…';
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && result.ok) {
+          if (status) status.textContent = result.message || 'Thank you. Your enquiry has been sent.';
+          contactForm.reset();
+          if (count) count.textContent = '0/1500';
+        } else {
+          if (status) status.textContent = result.error || 'Your enquiry could not be sent. Please try again, or email kumbukanin209@gmail.com directly.';
+        }
+      } catch (err) {
+        // No server in front of us (e.g. page opened as a plain file) — fall
+        // back to preparing an email draft in the visitor's mail application.
+        prepareMailto();
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     });
   }
 

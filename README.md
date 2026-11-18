@@ -36,7 +36,7 @@ Because the pages are plain static HTML, you can still open `index.html` directl
 - Expandable FAQ accordions (including scoping and pricing questions)
 - Team filters and live search
 - Team profile detail dialogs
-- Contact form validation, message character count, honeypot spam check and `mailto:` preparation
+- Contact form validation, message character count, honeypot spam check and server-side submission to `POST /api/contact`
 - Back-to-top control on all pages
 
 ## Search and social metadata
@@ -48,7 +48,16 @@ Because the pages are plain static HTML, you can still open `index.html` directl
 
 ## Contact form behaviour
 
-This is a static prototype. The contact form does **not** submit to a server, save submissions, or send an email automatically. It validates the form in the browser and opens the visitor's configured email application with a prepared message addressed to `kumbukanin209@gmail.com`. The visitor must review and send that message. A production enquiry system requires a backend or approved form service, spam protection, access controls and a corresponding privacy notice.
+The contact form submits to the site's own endpoint, `POST /api/contact`, provided by `server.js`. The endpoint validates every field server-side (same limits as the form), re-checks the honeypot, rate-limits submissions to 5 per 15 minutes per address, and delivers enquiries to `TO_EMAIL`.
+
+Delivery depends on configuration in `.env` (see `.env.example`):
+
+- **Production:** set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and enquiries are emailed via nodemailer (for Gmail, use an App Password).
+- **Development:** leave the SMTP variables unset and enquiries are validated, then logged to the console and appended to `submissions/submissions.jsonl`. Nothing is emailed.
+
+If the page is opened as plain static files with no server running, the form falls back to the previous behaviour and prepares a `mailto:` draft in the visitor's email application instead.
+
+The draft Privacy Policy on the site has been updated to describe this transmission. It remains a draft for company and legal review before publication.
 
 ## Legal pages — important
 
@@ -60,7 +69,7 @@ The Privacy Policy and Terms & Conditions are **drafts for company and legal rev
 4. Governing law, dispute process, liability language and intellectual-property terms.
 5. Whether the site will add analytics, cookies, embedded media, a CRM or server-side forms.
 
-The current site intentionally does not include analytics, ad pixels, account registration, online payments or server-side enquiry storage. Google Fonts are loaded from Google's font service; this is disclosed in the draft privacy notice.
+The current site intentionally does not include analytics, ad pixels, account registration or online payments. Enquiries submitted through the contact form are forwarded to the company's email inbox; in development mode they are logged locally instead. Google Fonts are loaded from Google's font service; this is disclosed in the draft privacy notice.
 
 ## Items to confirm before public launch
 
@@ -69,7 +78,7 @@ The current site intentionally does not include analytics, ad pixels, account re
 - Confirm the public-facing email address and telephone numbers.
 - Provide an approved corrected wordmark: the supplied logo says `STRATECH`, while the official website name confirmed by the company is `STRATEC Consultants and Associates Limited`. The site uses only the supplied blue-and-gold emblem symbol.
 - Approve all corporate wording and legal pages.
-- Add a secure production contact endpoint if server-side enquiry handling is required.
+- A production contact endpoint is now implemented (`POST /api/contact`); configure SMTP delivery via `.env` and confirm the endpoint, rate limits and privacy wording with legal review.
 - Test on the final hosting platform, domain and supported browsers.
 
 ## Assets
