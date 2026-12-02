@@ -4,7 +4,8 @@
   "description": "STRATEC Consultants and Associates Limited website — Node.js (Express) server serving the original static pages unchanged.",
   "main": "server.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "build": "node scripts/copy-static.cjs"
   },
   "engines": {
     "node": ">=18"

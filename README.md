@@ -91,9 +91,24 @@ The current site intentionally does not include analytics, ad pixels, account re
 
 ## Deployment
 
-Two options:
+**Local (Node)**
+```bash
+npm install
+npm start
+```
+Then visit `http://localhost:3000`.
 
-- **Node hosting** (Render, Railway, Fly.io, a VPS, etc.): upload the complete contents of the `stratec-website` folder, run `npm install`, then start with `npm start`. The server respects the `PORT` environment variable.
-- **Static hosting**: upload the same folder to any static web host that serves HTML, CSS, JavaScript and image assets (omit `server.js`, `package.json`, `node_modules` and `README.md`). Configure the host to use `index.html` as the default document and `404.html` as the not-found page.
+**Static hosts (Cloudflare Pages, Netlify) via the prebuilt artifact**
+```bash
+npm run build    # stages the static site into dist/
+```
+- **Cloudflare Pages**: connect the repository, set the build command to `npm run build` and the output directory to `dist`. Security headers (CSP, HSTS, nosniff, frame protection, Permissions-Policy) are configured in `_headers` and staged into `dist/` by the build. A custom domain is attached via a `CNAME` file once the real domain is confirmed.
+- **Netlify**: set the build command to `npm run build` and the publish directory to `dist`; headers are configured in `netlify.toml` (`[[headers]]` for `/*`).
 
-In both cases the design and behaviour are identical.
+**Render (Node web service)**
+Use the committed `render.yaml` blueprint: runtime Node, build `npm ci`, start `npm start`, health check on `/`, environment variable `TO_EMAIL` set to the enquiry inbox.
+
+**Any static web host**
+Upload the contents of `dist/` (or the repository root, omitting `server.js`, `package.json`, `node_modules` and `README.md` / `_headers` / `netlify.toml` / `render.yaml` / `scripts/` when appropriate). Configure the host to use `index.html` as the default document and `404.html` as the not-found page.
+
+In all cases the design and behaviour are identical.
